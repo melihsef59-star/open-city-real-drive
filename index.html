@@ -1,0 +1,190 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>OPEN CITY: REAL DRIVE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;overflow:hidden;background:#101820;font-family:Arial;color:white}
+#hud{position:absolute;top:12px;left:12px;z-index:2}
+#title{font-size:20px;font-weight:bold;text-shadow:2px 2px 5px black}
+#speed{font-size:17px;margin-top:8px}
+#controls{position:absolute;bottom:25px;width:100%;display:flex;justify-content:space-between;padding:0 22px;z-index:3}
+.group{display:flex;gap:12px;align-items:end}
+button{width:65px;height:65px;border:2px solid #ffffff88;border-radius:18px;background:#172432cc;color:white;font-size:25px;touch-action:none}
+button:active{background:#e63946}
+#hint{position:absolute;bottom:105px;text-align:center;width:100%;color:white;font-size:12px}
+</style>
+</head>
+<body>
+<div id="hud">
+<div id="title">OPEN CITY 🚗</div>
+<div id="speed">0 KM/H</div>
+</div>
+<div id="hint">Şehri keşfetmeye başla!</div>
+<div id="controls">
+<div class="group">
+<button id="left">◀</button>
+<button id="right">▶</button>
+</div>
+<div class="group">
+<button id="brake">▼</button>
+<button id="gas">▲</button>
+</div>
+</div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x91bce0);
+scene.fog = new THREE.Fog(0x91bce0,100,350);
+
+const camera = new THREE.PerspectiveCamera(65,innerWidth/innerHeight,0.1,500);
+const renderer = new THREE.WebGLRenderer({antialias:true});
+renderer.setSize(innerWidth,innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+renderer.shadowMap.enabled=true;
+document.body.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x667766,2));
+const sun=new THREE.DirectionalLight(0xffffff,2);
+sun.position.set(40,80,30);
+sun.castShadow=true;
+scene.add(sun);
+
+// Zemin
+const ground=new THREE.Mesh(
+ new THREE.PlaneGeometry(500,500),
+ new THREE.MeshStandardMaterial({color:0x527d49})
+);
+ground.rotation.x=-Math.PI/2;
+ground.position.y=-0.1;
+scene.add(ground);
+
+// Şehir yolları
+const roadMat=new THREE.MeshStandardMaterial({color:0x30343a});
+function road(x,z,w,d){
+ const r=new THREE.Mesh(new THREE.BoxGeometry(w,0.12,d),roadMat);
+ r.position.set(x,0,z);
+ scene.add(r);
+}
+for(let i=-4;i<=4;i++){
+ road(i*35,0,12,320);
+ road(0,i*35,320,12);
+}
+
+// Yol çizgileri
+const lineMat=new THREE.MeshBasicMaterial({color:0xffffff});
+for(let i=-4;i<=4;i++){
+ for(let j=-9;j<=9;j++){
+  for(const axis of [0,1]){
+   const line=new THREE.Mesh(
+    new THREE.BoxGeometry(axis?2:0.22,0.02,axis?0.22:2),
+    lineMat
+   );
+   line.position.set(i*35+(axis?0:0),0.08,j*17);
+   if(axis===1) line.position.set(j*17,0.08,i*35);
+   scene.add(line);
+  }
+ }
+}
+
+// Binalar
+const colors=[0x9ca8b2,0xc5b8a5,0x667b91,0xb7a1a1,0x8b969e];
+for(let x=-5;x<=5;x++){
+ for(let z=-5;z<=5;z++){
+  if(Math.abs(x)%2===0&&Math.abs(z)%2===0)continue;
+  const h=8+Math.random()*28;
+  const b=new THREE.Mesh(
+   new THREE.BoxGeometry(12,h,12),
+   new THREE.MeshStandardMaterial({color:colors[Math.floor(Math.random()*colors.length)]})
+  );
+  b.position.set(x*35+17,h/2,z*35+17);
+  b.castShadow=true;
+  b.receiveShadow=true;
+  scene.add(b);
+ }
+}
+
+// Araba
+const car=new THREE.Group();
+const red=new THREE.MeshStandardMaterial({color:0xd71920,metalness:0.55,roughness:0.3});
+const black=new THREE.MeshStandardMaterial({color:0x17191d});
+const body=new THREE.Mesh(new THREE.BoxGeometry(2.2,0.75,4.3),red);
+body.position.y=0.85;
+car.add(body);
+const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.75,0.85,2),black);
+cabin.position.set(0,1.55,-0.25);
+car.add(cabin);
+
+for(const x of [-1.05,1.05]){
+ for(const z of [-1.35,1.35]){
+  const wheel=new THREE.Mesh(
+   new THREE.CylinderGeometry(0.43,0.43,0.25,20),
+   black
+  );
+  wheel.rotation.z=Math.PI/2;
+  wheel.position.set(x,0.48,z);
+  car.add(wheel);
+ }
+}
+car.position.set(0,0,0);
+scene.add(car);
+
+// Kontroller
+const keys={};
+function control(id,key){
+ const b=document.getElementById(id);
+ b.addEventListener('pointerdown',e=>{e.preventDefault();keys[key]=true});
+ b.addEventListener('pointerup',()=>keys[key]=false);
+ b.addEventListener('pointerleave',()=>keys[key]=false);
+ b.addEventListener('pointercancel',()=>keys[key]=false);
+}
+control('gas','gas');
+control('brake','brake');
+control('left','left');
+control('right','right');
+
+addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+
+let speed=0;
+function animate(){
+ requestAnimationFrame(animate);
+
+ if(keys.gas||keys['w']||keys['arrowup'])speed=Math.min(speed+0.012,1.5);
+ else if(keys.brake||keys['s']||keys['arrowdown'])speed=Math.max(speed-0.025,-0.5);
+ else speed*=0.985;
+
+ if(keys.left||keys['a']||keys['arrowleft'])car.rotation.y+=speed*0.025;
+ if(keys.right||keys['d']||keys['arrowright'])car.rotation.y-=speed*0.025;
+
+ car.position.x+=Math.sin(car.rotation.y)*speed;
+ car.position.z+=Math.cos(car.rotation.y)*speed;
+
+ const target=new THREE.Vector3(
+ car.position.x-Math.sin(car.rotation.y)*10,
+ 6,
+ car.position.z-Math.cos(car.rotation.y)*10
+ );
+ camera.position.lerp(target,0.08);
+ camera.lookAt(car.position.x,1,car.position.z);
+
+ document.getElementById('speed').textContent=
+ Math.round(Math.abs(speed)*80)+' KM/H';
+
+ renderer.render(scene,camera);
+}
+animate();
+
+addEventListener('resize',()=>{
+ camera.aspect=innerWidth/innerHeight;
+ camera.updateProjectionMatrix();
+ renderer.setSize(innerWidth,innerHeight);
+});
+</script>
+</body>
+</html>
