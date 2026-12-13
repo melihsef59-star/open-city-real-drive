@@ -365,7 +365,187 @@ function loop(){
  document.getElementById("fuel").innerText=Math.round(fuel);
 
  requestAnimationFrame(loop);
+
+// ===== OPEN CITY REAL DRIVE 4.0 =====
+
+// YENİ TRAFİK SİSTEMİ
+for(let i=0;i<8;i++){
+ traffic.push({
+  x:Math.random(),
+  y:-300-i*220,
+  color:["white","blue","yellow","silver"][i%4]
+ });
 }
+
+drawTraffic=function(w,h){
+ traffic.forEach(t=>{
+  t.y+=speed*.45+1.5;
+  if(t.y>h+100){
+   t.y=-150;
+   t.x=Math.random();
+  }
+  let x=w*(.32+t.x*.36);
+  drawCar(x,t.y,.38,t.color);
+ });
+};
+
+// ŞEHİR AYDINLATMALARI
+const oldRoad40=drawRoad;
+drawRoad=function(w,h){
+ oldRoad40(w,h);
+
+ for(let i=0;i<6;i++){
+  let y=(i*150+roadMove*3)%h;
+  for(let side of [0.16,0.84]){
+   let x=w*side;
+   ctx.fillStyle="#20252b";
+   ctx.fillRect(x,y,5,55);
+   ctx.fillStyle=night?"#ffe7a0":"#aeb8c0";
+   ctx.beginPath();
+   ctx.arc(x+2,y,9,0,Math.PI*2);
+   ctx.fill();
+  }
+ }
+};
+
+// GELİŞMİŞ ARAÇ GÖRÜNÜMÜ
+const oldCar40=drawCar;
+drawCar=function(x,y,s,c){
+ oldCar40(x,y,s,c);
+
+ ctx.save();
+ ctx.translate(x,y);
+ ctx.scale(s,s);
+
+ // Arka stop lambaları
+ ctx.fillStyle="#ff2424";
+ ctx.fillRect(-43,49,13,9);
+ ctx.fillRect(30,49,13,9);
+
+ // Jantlar
+ ctx.fillStyle="#c5cbd2";
+ for(let side of [-43,43]){
+  ctx.beginPath();
+  ctx.arc(side,35,5,0,Math.PI*2);
+  ctx.fill();
+ }
+
+ ctx.restore();
+};
+
+// POLİS SİSTEMİ
+let policeActive=false;
+let policeDistance=0;
+
+function police(){
+ policeActive=!policeActive;
+ document.getElementById("hint").innerText=
+ policeActive?"🚨 Polis takibi başladı!":"Polis takibi sona erdi!";
+}
+
+const oldTraffic40=drawTraffic;
+drawTraffic=function(w,h){
+ oldTraffic40(w,h);
+
+ if(policeActive){
+  policeDistance+=1;
+  let py=h*.30+Math.sin(policeDistance*.04)*20;
+  drawCar(w/2,py,.65,"white");
+
+  ctx.fillStyle="#ff2020";
+  ctx.fillRect(w/2-15,py-28,14,6);
+  ctx.fillStyle="#258bff";
+  ctx.fillRect(w/2+1,py-28,14,6);
+ }
+};
+
+// NİTRO VE TURBO
+let nitro=100;
+
+function useNitro(){
+ if(nitro>=20){
+  nitro-=20;
+  speed=Math.min(speed+35,180);
+  document.getElementById("hint").innerText="🏎️ NİTRO AKTİF!";
+ }else{
+  document.getElementById("hint").innerText="Nitro dolumu gerekiyor!";
+ }
+}
+
+// MODİFİYE SİSTEMİ
+function upgradeEngine(){
+ if(money>=500){
+  money-=500;
+  nitro=100;
+  document.getElementById("hint").innerText="🔧 Motor geliştirildi!";
+ }else{
+  alert("Yeterli paran yok!");
+ }
+}
+
+function upgradeWheels(){
+ if(money>=300){
+  money-=300;
+  document.getElementById("hint").innerText="🛞 Jantlar geliştirildi!";
+ }else{
+  alert("Yeterli paran yok!");
+ }
+}
+
+// YENİ GÖREVLER
+let completedMissions=0;
+
+mission=function(){
+ if(distance<100){
+  alert("Önce 100 metre yol git!");
+  return;
+ }
+
+ money+=250;
+ completedMissions++;
+ distance=0;
+
+ alert("Görev tamamlandı! +250$");
+};
+
+// YENİ BUTONLAR
+const top40=document.getElementById("top");
+
+function addButton40(id,label,action){
+ const b=document.createElement("button");
+ b.id=id;
+ b.textContent=label;
+ b.onclick=action;
+ top40.appendChild(b);
+}
+
+addButton40("police40","🚨 POLİS",police);
+addButton40("nitro40","🏎️ NİTRO",useNitro);
+
+// GARAJA MODİFİYE EKLE
+const panel40=document.getElementById("panel");
+const mod40=document.createElement("div");
+
+mod40.innerHTML=`
+<hr>
+<h3>🔧 MODİFİYE MERKEZİ</h3>
+<button onclick="upgradeEngine()">⚙️ Motor geliştir ($500)</button>
+<button onclick="upgradeWheels()">🛞 Jant geliştir ($300)</button>
+<h3>🏎️ NİTRO</h3>
+<p id="nitroText">Nitro: 100%</p>
+`;
+
+panel40.appendChild(mod40);
+
+// BİLGİ EKRANI
+const info40=document.createElement("div");
+info40.style.cssText=
+"position:absolute;top:125px;left:12px;font-size:13px;text-shadow:1px 2px 3px black";
+info40.innerHTML="OPEN CITY 4.0<br>Şehir sürüş modu";
+document.body.appendChild(info40);
+
+console.log("OPEN CITY REAL DRIVE 4.0 aktif!");
+
 loop();
 </script>
 </body>
