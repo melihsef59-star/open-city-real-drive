@@ -343,37 +343,77 @@ function drawRoad(w,h){
 
 
 function drawCar(x,y,scale,c){
- ctx.save();
- ctx.translate(x,y);
- ctx.scale(scale,scale);
+ctx.save();
+ctx.translate(x,y);
+ctx.scale(scale,scale);
 
- // Tekerlekler
- ctx.fillStyle="#08090c";
- ctx.fillRect(-49,5,13,65);
- ctx.fillRect(36,5,13,65);
+// Tekerlekler
+ctx.fillStyle="#08090c";
+ctx.fillRect(-49,-25,13,65);
+ctx.fillRect(36,-25,13,65);
 
- // Gövde
- ctx.fillStyle=c;
- ctx.beginPath();
- ctx.moveTo(-40,0);
- ctx.lineTo(40,0);
- ctx.lineTo(52,65);
- ctx.lineTo(-52,65);
- ctx.closePath();
- ctx.fill();
+// Araba gövdesi
+ctx.fillStyle=c;
+ctx.beginPath();
+ctx.moveTo(-40,-35);
+ctx.lineTo(-32,-55);
+ctx.lineTo(32,-55);
+ctx.lineTo(40,-35);
+ctx.lineTo(52,55);
+ctx.lineTo(-52,55);
+ctx.closePath();
+ctx.fill();
 
- // Cam
- ctx.fillStyle="#142d42";
- ctx.fillRect(-34,-37,68,42);
+// Camlar
+ctx.fillStyle="#142d42";
+ctx.fillRect(-34,-42,68,38);
+ctx.fillRect(-34,5,68,25);
 
- // Arka kısım
- ctx.fillStyle="#111820";
- ctx.fillRect(-43,65,86,10);
+// Farlar
+ctx.fillStyle="#fff4b0";
+ctx.fillRect(-43,-51,14,7);
+ctx.fillRect(29,-51,14,7);
 
- ctx.restore();
+// Stop lambaları
+ctx.fillStyle="#ff1717";
+ctx.fillRect(-43,48,14,8);
+ctx.fillRect(29,48,14,8);
+
+// Tampon
+ctx.fillStyle="#111820";
+ctx.fillRect(-43,55,86,8);
+
+ctx.restore();
 }
+ 
 
-function drawTraffic(w,h){
+ 
+
+
+
+
+
+
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+ 
+ 
+ 
+
+
+
+
  traffic.forEach((t,i)=>{
   t.y+=speed*.35+1;
   if(t.y>h+100){
