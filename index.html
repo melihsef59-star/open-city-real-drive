@@ -232,45 +232,118 @@ function mission(){
  distance=0;
  alert("Görev tamamlandı! +250$");
 }
-
 function drawRoad(w,h){
- ctx.fillStyle=night?"#17202c":"#80b5d7";
+ // Gökyüzü
+ let sky=ctx.createLinearGradient(0,0,0,h);
+ sky.addColorStop(0,night?"#101a30":"#62b5e8");
+ sky.addColorStop(1,night?"#35445a":"#d7e8ef");
+ ctx.fillStyle=sky;
  ctx.fillRect(0,0,w,h);
 
- // Binalar
- for(let i=0;i<9;i++){
-  let y=(i*95+roadMove*2)%850;
-  let x=w/2-100-i*12;
-  ctx.fillStyle=night?"#283341":["#66727b","#827d83","#52616c"][i%3];
-  ctx.fillRect(0,y,x,100);
-  ctx.fillRect(w-x,y,w/2,100);
+ // Şehir binaları
+ for(let i=0;i<12;i++){
+  let y=(i*110+roadMove*2)%(h+100)-50;
+  let bh=90+(i%4)*25;
+  let bw=w*.19;
+  let left=i%2===0;
+  let x=left?0:w-bw;
+
+  ctx.fillStyle=night?"#26364a":"#b8c4c9";
+  ctx.fillRect(x,y,bw,bh);
+
+  for(let r=0;r<3;r++){
+   for(let c=0;c<3;c++){
+    ctx.fillStyle=night?"#f5d78a":"#526f7b";
+    ctx.fillRect(x+10+c*18,y+15+r*22,9,12);
+   }
+  }
  }
 
  // Çimen
- ctx.fillStyle="#56834e";
- ctx.fillRect(0,h*.35,w,h*.65);
+ ctx.fillStyle=night?"#26343a":"#718d68";
+ ctx.fillRect(0,h*.48,w,h*.52);
 
- // Yol
- ctx.fillStyle="#363a40";
+ // Kaldırımlar
+ ctx.fillStyle="#aaa9a0";
  ctx.beginPath();
- ctx.moveTo(w*.42,h*.24);
- ctx.lineTo(w*.58,h*.24);
- ctx.lineTo(w*1.1,h);
- ctx.lineTo(-w*.1,h);
+ ctx.moveTo(w*.29,h*.48);
+ ctx.lineTo(w*.71,h*.48);
+ ctx.lineTo(w*.91,h);
+ ctx.lineTo(w*.09,h);
+ ctx.closePath();
+ ctx.fill();
+
+ // Asfalt
+ ctx.fillStyle=night?"#252a32":"#454b52";
+ ctx.beginPath();
+ ctx.moveTo(w*.38,h*.48);
+ ctx.lineTo(w*.62,h*.48);
+ ctx.lineTo(w*.86,h);
+ ctx.lineTo(w*.14,h);
  ctx.closePath();
  ctx.fill();
 
  // Yol çizgileri
- ctx.fillStyle="white";
- for(let i=0;i<10;i++){
-  let y=(i*70+roadMove*5)%h;
-  let width=2+y/h*5;
-  ctx.fillRect(w/2-width/2,y,width,Math.max(3,y/h*18));
+ ctx.fillStyle="#f5f0d9";
+ for(let i=0;i<9;i++){
+  let y=(i*75+roadMove*5)%h;
+  let t=y/h;
+  let width=2+t*5;
+  ctx.fillRect(w/2-width/2,y,width,18+t*18);
+ }
+
+ // Ağaçlar
+ for(let i=0;i<8;i++){
+  let y=(i*105+roadMove*2)%h;
+  for(let side of [-1,1]){
+   let x=w/2+side*(w*.38);
+   ctx.fillStyle="#594735";
+   ctx.fillRect(x-2,y,4,16);
+   ctx.fillStyle="#367a48";
+   ctx.beginPath();
+   ctx.arc(x,y,12,0,Math.PI*2);
+   ctx.fill();
+  }
  }
 }
 
+ 
+ 
+
+ 
+ 
+  
+  
+  
+  
+  
+
+
+
+
+
+               
+               
+               
+
+ 
+ 
+ 
+ 
+ 
+
+
+ 
+
+
+  
+  
+ 
+ 
+
+
 function drawCar(x,y,scale,c){
- ctx.save();
+ ctx.save();ə
  ctx.translate(x,y);
  ctx.scale(scale,scale);
 
