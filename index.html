@@ -353,6 +353,18 @@ for(let side of [-1,1]){
   ctx.fill();
  }
 }
+// Yaya gecidi
+let crossY=h*.62;
+let roadLeft=w*(.38-.24*((crossY/h-.48)/.52));
+let roadRight=w-roadLeft;
+let roadWidth=roadRight-roadLeft;
+
+ctx.fillStyle="#ffffff";
+
+for(let i=0;i<9;i++){
+ let x=roadLeft+roadWidth*(i+.5)/9;
+ ctx.fillRect(x,crossY,roadWidth*.055,24);
+   }
 }
  
 
