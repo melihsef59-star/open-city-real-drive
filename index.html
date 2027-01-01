@@ -334,7 +334,27 @@ for(let i=0;i<4;i++){
   ctx.fill();
  }
  }
+// Trafik lambalari
+let lightPhase=Math.floor(Date.now()/1800)%3;
+
+for(let side of [-1,1]){
+ let x=side<0?w*.29:w*.71;
+ let y=h*.40;
+
+ ctx.fillStyle="#17191d";
+ ctx.fillRect(x-12,y,24,65);
+
+ let colors=["#ff2525","#ffcc22","#20df55"];
+
+ for(let i=0;i<3;i++){
+  ctx.beginPath();
+  ctx.arc(x,y+12+i*20,7,0,Math.PI*2);
+  ctx.fillStyle=i===lightPhase?colors[i]:"#454545";
+  ctx.fill();
+ }
 }
+}
+ 
 
  
   
