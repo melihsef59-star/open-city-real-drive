@@ -316,7 +316,25 @@ function drawRoad(w,h){
       ctx.fill();
     }
   }
+// Sokak lambalari
+for(let i=0;i<4;i++){
+ let y=(i*180+roadMove*.7)%(h+120)-60;
+ for(let side of [-1,1]){
+  let x=side<0?w*.23:w*.77;
+  ctx.strokeStyle="#252525";
+  ctx.lineWidth=5;
+  ctx.beginPath();
+  ctx.moveTo(x,y+45);
+  ctx.lineTo(x,y);
+  ctx.lineTo(x+side*18,y-8);
+  ctx.stroke();
+  ctx.fillStyle=night?"#ffe89a":"#d9e4e8";
+  ctx.beginPath();
+  ctx.arc(x+side*18,y-8,7,0,Math.PI*2);
+  ctx.fill();
  }
+ }
+}
 
  
   
